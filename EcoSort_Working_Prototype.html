@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoSort – Smart Waste Segregation Prototype</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f7f1;color:#18352a}
+header{background:#176b45;color:white;padding:24px 16px;text-align:center}
+header h1{margin:0 0 8px;font-size:28px}header p{margin:0;color:#e2f5e9}
+main{max-width:900px;margin:22px auto;padding:0 14px}
+.panel{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 14px #1232}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#e8f5ec;border-radius:12px;padding:14px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#176b45;margin-bottom:4px}
+.item{text-align:center;font-size:58px;margin:10px}
+h2{margin-top:0;color:#176b45}
+button{border:0;border-radius:10px;padding:12px 16px;background:#176b45;color:white;font-weight:bold;cursor:pointer;margin:5px}
+button:hover{background:#0e5032}button.secondary{background:#e0eee5;color:#18452f}
+.choices{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#feedback{font-weight:bold;min-height:24px;text-align:center;margin:12px}
+input{padding:10px;border:1px solid #b7cdbd;border-radius:8px;width:100%;max-width:220px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#log{padding-left:20px}footer{text-align:center;padding:20px;color:#557263;font-size:13px}
+@media(max-width:560px){.stats{grid-template-columns:1fr}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌿 EcoSort</h1>
+<p>Smart Waste Segregation & Recycling Awareness — Working Prototype</p>
+</header>
+<main>
+<section class="panel">
+<h2>Project Overview</h2>
+<p>EcoSort helps users learn to put everyday waste into the correct bin. Play the sorting challenge and track the waste you sort correctly. This prototype is designed for a college campus.</p>
+<div class="stats">
+<div class="stat"><strong id="score">0</strong>Correct sorts</div>
+<div class="stat"><strong id="attempts">0</strong>Total attempts</div>
+<div class="stat"><strong id="rate">0%</strong>Accuracy</div>
+</div>
+</section>
+<section class="panel">
+<h2>♻️ Waste Sorting Challenge</h2>
+<p style="text-align:center">Which bin should this item go into?</p>
+<div class="item" id="itemEmoji">🍌</div>
+<h3 id="itemName" style="text-align:center">Banana peel</h3>
+<div class="choices">
+<button onclick="choose('Wet')">🟢 Wet / Organic</button>
+<button onclick="choose('Dry')">🔵 Dry / Recyclable</button>
+<button onclick="choose('Hazardous')">🔴 Hazardous</button>
+</div>
+<div id="feedback" aria-live="polite"></div>
+<div style="text-align:center"><button class="secondary" onclick="nextItem()">Next Item ➜</button></div>
+</section>
+<section class="panel">
+<h2>Campus Waste Tracker</h2>
+<p>Record a waste item you segregated in real life (or as a demonstration).</p>
+<div class="row">
+<input id="wasteInput" placeholder="Item (e.g. paper cup)" aria-label="Waste item">
+<select id="binSelect" style="padding:10px;border-radius:8px;border:1px solid #b7cdbd">
+<option>Wet</option><option>Dry</option><option>Hazardous</option>
+</select>
+<button onclick="addRecord()">Add Record</button>
+</div>
+<ul id="log"><li>No records yet.</li></ul>
+<button class="secondary" onclick="clearRecords()">Clear Records</button>
+</section>
+<section class="panel">
+<h2>Bin Guide</h2>
+<ul>
+<li><b>Wet / Organic (green):</b> food scraps, fruit peels, leaves.</li>
+<li><b>Dry / Recyclable (blue):</b> clean paper, cardboard, plastic bottles, metal cans.</li>
+<li><b>Hazardous (red):</b> batteries, bulbs, e-waste. Follow local collection rules.</li>
+</ul>
+<p><b>Objective:</b> Encourage responsible waste segregation and reduce mixed waste on campus.</p>
+</section>
+</main>
+<footer>EcoSort Prototype • Built with HTML, CSS and JavaScript • Educational demonstration</footer>
+<script>
+const items=[
+ {name:"Banana peel",emoji:"🍌",bin:"Wet"},
+ {name:"Apple core",emoji:"🍎",bin:"Wet"},
+ {name:"Dry newspaper",emoji:"📰",bin:"Dry"},
+ {name:"Plastic bottle (empty and clean)",emoji:"🧴",bin:"Dry"},
+ {name:"Used battery",emoji:"🔋",bin:"Hazardous"},
+ {name:"Vegetable scraps",emoji:"🥬",bin:"Wet"},
+ {name:"Cardboard box",emoji:"📦",bin:"Dry"},
+ {name:"Broken CFL bulb",emoji:"💡",bin:"Hazardous"},
+ {name:"Tea leaves",emoji:"🍵",bin:"Wet"},
+ {name:"Aluminium can",emoji:"🥫",bin:"Dry"}
+];
+let index=0,score=0,attempts=0,answered=false,records=[];
+function render(){document.getElementById("itemEmoji").textContent=items[index].emoji;document.getElementById("itemName").textContent=items[index].name;document.getElementById("feedback").textContent="";answered=false;}
+function choose(bin){if(answered){document.getElementById("feedback").textContent="Tap Next Item to continue.";return;}attempts++;if(bin===items[index].bin){score++;document.getElementById("feedback").textContent="✅ Correct! This belongs in the "+bin+" bin.";document.getElementById("feedback").style.color="#176b45";}else{document.getElementById("feedback").textContent="❌ Not quite. Correct bin: "+items[index].bin+". Try to remember!";document.getElementById("feedback").style.color="#b42323";}answered=true;updateStats();}
+function nextItem(){index=(index+1)%items.length;render();}
+function updateStats(){document.getElementById("score").textContent=score;document.getElementById("attempts").textContent=attempts;document.getElementById("rate").textContent=attempts?Math.round(score/attempts*100)+"%":"0%";}
+function addRecord(){let name=document.getElementById("wasteInput").value.trim();if(!name){alert("Please enter a waste item.");return;}let bin=document.getElementById("binSelect").value;records.push({name,bin});drawRecords();document.getElementById("wasteInput").value="";}
+function drawRecords(){let list=document.getElementById("log");list.innerHTML="";if(records.length===0){list.innerHTML="<li>No records yet.</li>";return;}records.forEach((r,i)=>{let li=document.createElement("li");li.textContent=(i+1)+". "+r.name+" — "+r.bin+" bin";list.appendChild(li);});}
+function clearRecords(){records=[];drawRecords();}
+render();
+</script>
+</body>
+</html>
